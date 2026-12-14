@@ -1,7 +1,18 @@
-from src.player import Player
+from src.cli import CLI
 from src.game import Game
+from src.player import Player, PlayerType
 
 
-players = [Player("1"), Player("2"), Player("3"), Player("4")]
-game = Game(players)
-game.start()
+def main():
+    players = [
+        Player("You", PlayerType.HUMAN),
+        Player("Ana", PlayerType.AI),
+        Player("Rui", PlayerType.AI),
+        Player("Eva", PlayerType.AI),
+    ]
+    game = Game(players, ui=CLI())
+    game.start()
+
+
+if __name__ == "__main__":
+    main()

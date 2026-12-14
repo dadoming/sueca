@@ -1,3 +1,11 @@
+from enum import StrEnum
+
+
+class PlayerType(StrEnum):
+    HUMAN = "human"
+    AI = "ai"
+
+
 class Team:
     def __init__(
         self,
@@ -10,10 +18,11 @@ class Team:
 
 
 class Player:
-    def __init__(self, name: str):
+    def __init__(self, name: str, type: PlayerType):
         self.name = name
         self.hand = []
         self.id = None
+        self.type = type
 
     def __repr__(self):
         return f"Player {self.name} with hand: {self.hand}"
@@ -29,7 +38,13 @@ class Player:
             key=lambda card: (card.suit.value, card.rank.strength), reverse=True
         )
 
-    def play_card(self, index: int):
+    def pick_card(self, index: int | None = None):
+        if index is None:
+            index = -1
+            if self.type == PlayerType.HUMAN:
+                index = int(input("> "))
+            elif self.type == PlayerType.AI:
+                index = 0  # Simple AI: always plays the first card
         if 0 <= index < len(self.hand):
             return self.hand.pop(index)
         raise IndexError("Card index out of range")
