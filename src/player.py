@@ -38,13 +38,15 @@ class Player:
             key=lambda card: (card.suit.value, card.rank.strength), reverse=True
         )
 
-    def pick_card(self, index: int | None = None):
+    def pick_card(self, index: int | None = None, legal: list[int] | None = None):
+        if legal is None:
+            legal = list(range(len(self.hand)))
         if index is None:
             index = -1
             if self.type == PlayerType.HUMAN:
                 index = int(input("> "))
             elif self.type == PlayerType.AI:
-                index = 0  # Simple AI: always plays the first card
-        if 0 <= index < len(self.hand):
+                index = legal[0]  # Simple AI: always plays the first legal card
+        if index in legal:
             return self.hand.pop(index)
-        raise IndexError("Card index out of range")
+        raise IndexError("Illegal card index")

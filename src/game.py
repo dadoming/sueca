@@ -18,6 +18,14 @@ class Round:
             self.player_idx_first_card = player_idx
         self.cards_played.append(card)
 
+    def legal_indices(self, hand) -> list[int]:
+        """Indices of playable cards: must follow the led suit if the hand has it."""
+        if not self.cards_played:
+            return list(range(len(hand)))
+        led_suit = self.cards_played[0].suit
+        following = [i for i, card in enumerate(hand) if card.suit == led_suit]
+        return following or list(range(len(hand)))
+
     def evaluate_round(self):
         """Scores the trick and returns the id of the winning player."""
         if not self.cards_played:
@@ -91,11 +99,12 @@ class Game:
             round = Round(self.deck.trump.suit)
             for _ in range(len(self.players)):
                 current_player = self.get_current_player()
+                legal = round.legal_indices(current_player.hand)
+                index = None
                 if self.ui and current_player.type == PlayerType.HUMAN:
-                    self.ui.show_table(self, round, current_player)
-                    card = current_player.pick_card(self.ui.ask_card(current_player))
-                else:
-                    card = current_player.pick_card()
+                    self.ui.show_table(self, round, current_player, legal)
+                    index = self.ui.ask_card(current_player, legal)
+                card = current_player.pick_card(index, legal)
                 round.play_card(current_player.id, card)
 
                 # Move to the next player

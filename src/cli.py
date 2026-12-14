@@ -101,26 +101,37 @@ class CLI:
         red = suit in (Suit.HEARTS, Suit.DIAMONDS)
         return self._style(str(suit), RED if red else "")
 
-    def render_hand(self, player: Player) -> str:
+    def render_hand(self, player: Player, legal: list[int] | None = None) -> str:
+        if legal is None:
+            legal = list(range(len(player.hand)))
         indexes, cards = [], []
         for i, card in enumerate(player.hand):
             plain, styled = self._card(card)
-            indexes.append(self._fit(f"[{i}]", self._style(f"[{i}]", DIM), 5, "left"))
+            if i in legal:
+                indexes.append(self._fit(f"[{i}]", self._style(f"[{i}]", DIM), 5, "left"))
+            else:
+                indexes.append(" " * 5)
+                styled = self._style(plain, DIM)
             cards.append(self._fit(plain, styled, 5, "left"))
         return "Your hand:\n  " + "".join(indexes) + "\n  " + "".join(cards)
 
-    def show_table(self, game, round, player: Player | None = None):
+    def show_table(
+        self, game, round, player: Player | None = None, legal: list[int] | None = None
+    ):
         print()
         print(self.render_table(game, round))
         if player is not None:
-            print(self.render_hand(player))
+            print(self.render_hand(player, legal))
 
-    def ask_card(self, player: Player) -> int:
+    def ask_card(self, player: Player, legal: list[int]) -> int:
         while True:
             raw = input(f"{player.name}, pick a card index > ").strip()
-            if raw.isdigit() and int(raw) < len(player.hand):
+            if raw.isdigit() and int(raw) in legal:
                 return int(raw)
-            print(f"Enter a number between 0 and {len(player.hand) - 1}.")
+            if len(legal) < len(player.hand):
+                print(f"You must follow suit. Choose one of: {legal}")
+            else:
+                print(f"Choose one of: {legal}")
 
     def show_trick_result(self, game, round):
         self.show_table(game, round)
